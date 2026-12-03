@@ -1,0 +1,36 @@
+import java.util.*;
+
+public class Main {
+public static void main(String[] args) {
+Scanner sc = new Scanner(System.in);
+
+    int n = sc.nextInt();
+    int[] a = new int[n];
+    for (int i = 0; i < n; i++) {
+        a[i] = sc.nextInt();
+    }
+    int first = 0;
+    for (int i = 1; i < n; i++) {
+        if (a[i] == a[first]) {
+            continue;
+        }
+        int second = i;
+        for (int j = i + 1; j < n; j++) {
+            if (a[j] == a[second]) {
+                continue;
+            }
+            if ((a[first] < a[second] && a[second] > a[j]) ||
+                (a[first] > a[second] && a[second] < a[j])) {
+                System.out.println(3);
+                System.out.println((first + 1) + " " +
+                                   (second + 1) + " " +
+                                   (j + 1));
+                return;
+            }
+            break;
+        }
+    }
+    System.out.println(0);
+}
+
+}
