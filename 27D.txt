@@ -1,0 +1,98 @@
+import java.util.*;
+
+public class Main {
+
+    static class Road {
+        int a, b;
+
+        Road(int a, int b) {
+            this.a = a;
+            this.b = b;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        Road[] roads = new Road[m];
+
+        for (int i = 0; i < m; i++) {
+            int a = sc.nextInt();
+            int b = sc.nextInt();
+
+            if (a > b) {
+                int temp = a;
+                a = b;
+                b = temp;
+            }
+
+            roads[i] = new Road(a, b);
+        }
+
+        int[][] graph = new int[m][m];
+
+        for (int i = 0; i < m; i++) {
+            for (int j = i + 1; j < m; j++) {
+
+                int a = roads[i].a;
+                int b = roads[i].b;
+                int c = roads[j].a;
+                int d = roads[j].b;
+
+                boolean intersect =
+                    (a < c && c < b && b < d) ||
+                    (c < a && a < d && d < b);
+
+                if (intersect) {
+                    graph[i][j] = 1;
+                    graph[j][i] = 1;
+                }
+            }
+        }
+
+        int[] color = new int[m];
+        Arrays.fill(color, -1);
+
+        for (int i = 0; i < m; i++) {
+
+            if (color[i] == -1) {
+
+                Queue<Integer> q = new LinkedList<>();
+                q.add(i);
+                color[i] = 0;
+
+                while (!q.isEmpty()) {
+
+                    int u = q.poll();
+
+                    for (int v = 0; v < m; v++) {
+
+                        if (graph[u][v] == 1) {
+
+                            if (color[v] == -1) {
+                                color[v] = 1 - color[u];
+                                q.add(v);
+                            }
+
+                            else if (color[v] == color[u]) {
+                                System.out.println("Impossible");
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        StringBuilder ans = new StringBuilder();
+
+        for (int i = 0; i < m; i++) {
+            ans.append(color[i] == 0 ? 'i' : 'o');
+        }
+
+        System.out.println(ans);
+    }
+}
