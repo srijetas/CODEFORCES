@@ -1,0 +1,40 @@
+import java.util.*;
+
+public class Main {
+
+static long ans = Long.MAX_VALUE;
+static int[] primes = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31};
+static void dfs(int n, int idx, int last, long num) {
+    if (n == 1) {
+        ans = Math.min(ans, num);
+        return;
+    }
+    if (idx >= primes.length) return;
+    for (int exp = 1; exp <= last; exp++) {
+        long val = num;
+        boolean overflow = false;
+        for (int j = 0; j < exp; j++) {
+            if (val > ans / primes[idx]) {
+                overflow = true;
+                break;
+            }
+            val *= primes[idx];
+        }
+        if (overflow) break;
+        if (n % (exp + 1) == 0) {
+            dfs(n / (exp + 1), idx + 1, exp, val);
+        }
+    }
+}
+public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    int n = sc.nextInt();
+    if (n == 1) {
+        System.out.println(1);
+        return;
+    }
+    dfs(n, 0, 60, 1);
+    System.out.println(ans);
+}
+
+}
