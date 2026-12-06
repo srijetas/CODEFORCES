@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class Main {
+
+static int[][] points;
+static int[] rods;
+static int n, m;
+static int dist(int i, int j) {
+    return Math.abs(points[i][0] - points[j][0])
+         + Math.abs(points[i][1] - points[j][1]);
+}
+static int[] solve(int parity) {
+    Map<Integer, Queue<Integer>> map = new HashMap<>();
+    for (int i = 0; i < m; i++) {
+        map.putIfAbsent(rods[i], new LinkedList<>());
+        map.get(rods[i]).add(i + 1);
+    }
+    int[] ans = new int[n];
+    Arrays.fill(ans, -1);
+    for (int i = parity; i < n; i += 2) {
+        int prev = (i - 1 + n) % n;
+        int next = (i + 1) % n;
+        int required = dist(prev, i) + dist(i, next);
+        if (!map.containsKey(required) ||
+            map.get(required).isEmpty()) {
+            return null;
+        }
+        ans[i] = map.get(required).poll();
+    }
+    return ans;
+}
+public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    n = sc.nextInt();
+    m = sc.nextInt();
+    points = new int[n][2];
+    for (int i = 0; i < n; i++) {
+        points[i][0] = sc.nextInt();
+        points[i][1] = sc.nextInt();
+    }
+    rods = new int[m];
+    for (int i = 0; i < m; i++) {
+        rods[i] = sc.nextInt();
+    }
+    int[] ans = solve(0);
+    if (ans == null) {
+        ans = solve(1);
+    }
+    if (ans == null) {
+        System.out.println("NO");
+    } else {
+        System.out.println("YES");
+        for (int i = 0; i < n; i++) {
+            System.out.print(ans[i] + " ");
+        }
+        System.out.println();
+    }
+    sc.close();
+}
+
+}
