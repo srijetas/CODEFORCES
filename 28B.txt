@@ -1,0 +1,59 @@
+import java.util.*;
+
+public class Main {
+public static void main(String[] args) {
+Scanner sc = new Scanner(System.in);
+
+    int n = sc.nextInt();
+    int[] p = new int[n];
+    int[] d = new int[n];
+    for (int i = 0; i < n; i++) {
+        p[i] = sc.nextInt();
+    }
+    for (int i = 0; i < n; i++) {
+        d[i] = sc.nextInt();
+    }
+    boolean[] visited = new boolean[n];
+    for (int i = 0; i < n; i++) {
+        if (!visited[i]) {
+            ArrayList<Integer> positions = new ArrayList<>();
+            ArrayList<Integer> values = new ArrayList<>();
+            Queue<Integer> q = new LinkedList<>();
+            q.add(i);
+            visited[i] = true;
+            while (!q.isEmpty()) {
+                int u = q.poll();
+                positions.add(u);
+                values.add(p[u]);
+                int left = u - d[u];
+                int right = u + d[u];
+                if (left >= 0 && !visited[left]) {
+                    visited[left] = true;
+                    q.add(left);
+                }
+                if (right < n && !visited[right]) {
+                    visited[right] = true;
+                    q.add(right);
+                }
+                // Check cells that can swap with u
+                for (int v = 0; v < n; v++) {
+                    if (!visited[v] && Math.abs(v - u) == d[v]) {
+                        visited[v] = true;
+                        q.add(v);
+                    }
+                }
+            }
+            Collections.sort(positions);
+            Collections.sort(values);
+            for (int j = 0; j < positions.size(); j++) {
+                if (positions.get(j) + 1 != values.get(j)) {
+                    System.out.println("NO");
+                    return;
+                }
+            }
+        }
+    }
+    System.out.println("YES");
+}
+
+}
