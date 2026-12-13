@@ -1,0 +1,86 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) throws IOException {
+
+        FastScanner fs = new FastScanner(System.in);
+
+        int n = fs.nextInt();
+
+        HashMap<Long, ArrayList<Long>> graph = new HashMap<>();
+
+        for (int index = 0; index < n; index++) {
+
+            long city1 = fs.nextLong();
+            long city2 = fs.nextLong();
+
+            graph.computeIfAbsent(city1, k -> new ArrayList<>()).add(city2);
+            graph.computeIfAbsent(city2, k -> new ArrayList<>()).add(city1);
+        }
+
+        long start = -1;
+
+        for (long city : graph.keySet()) {
+            if (graph.get(city).size() == 1) {
+                start = city;
+                break;
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        long previous = -1;
+        long current = start;
+
+        for (int index = 0; index <= n; index++) {
+
+            sb.append(current).append(" ");
+
+            long next = -1;
+
+            for (long city : graph.get(current)) {
+                if (city != previous) {
+                    next = city;
+                    break;
+                }
+            }
+
+            previous = current;
+            current = next;
+        }
+
+        System.out.println(sb);
+    }
+
+    static class FastScanner {
+
+        BufferedInputStream in;
+
+        FastScanner(InputStream is) {
+            in = new BufferedInputStream(is);
+        }
+
+        long nextLong() throws IOException {
+
+            long num = 0;
+            int c;
+
+            do {
+                c = in.read();
+            } while (c <= 32);
+
+            while (c > 32) {
+                num = num * 10 + c - '0';
+                c = in.read();
+            }
+
+            return num;
+        }
+
+        int nextInt() throws IOException {
+            return (int) nextLong();
+        }
+    }
+}
