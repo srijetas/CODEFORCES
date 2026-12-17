@@ -1,0 +1,80 @@
+import java.util.*;
+
+public class Main {
+
+static boolean isValid(int d, int m, int y) {
+    if (m < 1 || m > 12 || d < 1) {
+        return false;
+    }
+    int[] days = {
+        31, 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31
+    };
+    if (y % 4 == 0) {
+        days[1] = 29;
+    }
+    return d <= days[m - 1];
+}
+static boolean check(int[] a, int D, int M, int Y) {
+    int bd = a[0];
+    int bm = a[1];
+    int by = a[2];
+    if (!isValid(bd, bm, by)) {
+        return false;
+    }
+    // Same century
+    if (by > Y) {
+        return false;
+    }
+    // Age must be at least 18
+    int age = Y - by;
+    if (age > 18) {
+        return true;
+    }
+    if (age < 18) {
+        return false;
+    }
+    // Exactly 18 years old
+    if (bm < M) {
+        return true;
+    }
+    if (bm > M) {
+        return false;
+    }
+    return bd <= D;
+}
+public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    String[] f = sc.nextLine().split("\\.");
+    String[] b = sc.nextLine().split("\\.");
+    int D = Integer.parseInt(f[0]);
+    int M = Integer.parseInt(f[1]);
+    int Y = Integer.parseInt(f[2]);
+    int[] a = {
+        Integer.parseInt(b[0]),
+        Integer.parseInt(b[1]),
+        Integer.parseInt(b[2])
+    };
+    int[][] p = {
+        {0, 1, 2},
+        {0, 2, 1},
+        {1, 0, 2},
+        {1, 2, 0},
+        {2, 0, 1},
+        {2, 1, 0}
+    };
+    for (int[] perm : p) {
+        int[] temp = {
+            a[perm[0]],
+            a[perm[1]],
+            a[perm[2]]
+        };
+        if (check(temp, D, M, Y)) {
+            System.out.println("YES");
+            return;
+        }
+    }
+    System.out.println("NO");
+}
+
+}
