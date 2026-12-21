@@ -1,0 +1,149 @@
+import java.util.*;
+
+public class Main {
+
+    static int[] manacher(String s) {
+        int n = s.length();
+        int[] d = new int[n];
+
+        int left = 0, right = -1;
+
+        for (int center = 0; center < n; center++) {
+
+            int k = (center > right) ? 1 :
+                    Math.min(d[left + right - center], right - center + 1);
+
+            while (center - k >= 0 &&
+                   center + k < n &&
+                   s.charAt(center - k) == s.charAt(center + k)) {
+                k++;
+            }
+
+            d[center] = k;
+
+            if (center + k - 1 > right) {
+                left = center - k + 1;
+                right = center + k - 1;
+            }
+        }
+
+        return d;
+    }
+
+    static int[] prefixFunction(String s) {
+        int n = s.length();
+        int[] pi = new int[n];
+
+        for (int i = 1; i < n; i++) {
+            int j = pi[i - 1];
+
+            while (j > 0 && s.charAt(i) != s.charAt(j)) {
+                j = pi[j - 1];
+            }
+
+            if (s.charAt(i) == s.charAt(j)) {
+                j++;
+            }
+
+            pi[i] = j;
+        }
+
+        return pi;
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        String s = sc.next();
+
+        int n = s.length();
+
+        int[] d = manacher(s);
+
+        String rev = new StringBuilder(s).reverse().toString();
+
+        String t = rev + "#" + s;
+
+        int[] pi = prefixFunction(t);
+
+        int[] earliest = new int[n + 1];
+
+        Arrays.fill(earliest, Integer.MAX_VALUE);
+
+        for (int i = 0; i < n; i++) {
+            int k = pi[n + 1 + i];
+
+            if (k > 0) {
+                earliest[k] = Math.min(earliest[k], i);
+            }
+        }
+
+        for (int k = n - 1; k >= 1; k--) {
+            earliest[k] = Math.min(earliest[k], earliest[k + 1]);
+        }
+
+        int[] pos = new int[n + 1];
+
+        Arrays.fill(pos, -1);
+
+        for (int k = 1; k <= n; k++) {
+            if (earliest[k] != Integer.MAX_VALUE) {
+                pos[k] = earliest[k] - k + 1;
+            }
+        }
+
+        int best = 1;
+
+        int ansL = 0;
+        int ansR = 1;
+        int ansK = 0;
+
+        for (int center = 0; center < n; center++) {
+
+            int L = center - d[center] + 1;
+            int R = center + d[center] - 1;
+
+            int middle = R - L + 1;
+
+            int low = 0;
+            int high = Math.min(L, n - R - 1);
+
+            while (low < high) {
+
+                int mid = (low + high + 1) / 2;
+
+                if (pos[mid] != -1 &&
+                    pos[mid] + mid <= L) {
+
+                    low = mid;
+
+                } else {
+                    high = mid - 1;
+                }
+            }
+
+            int k = low;
+
+            int total = middle + 2 * k;
+
+            if (total > best) {
+                best = total;
+
+                ansL = L;
+                ansR = middle;
+                ansK = k;
+            }
+        }
+
+        if (ansK == 0) {
+            System.out.println(1);
+            System.out.println((ansL + 1) + " " + ansR);
+        } else {
+            System.out.println(3);
+
+            System.out.println((pos[ansK] + 1) + " " + ansK);
+            System.out.println((ansL + 1) + " " + ansR);
+            System.out.println((n - ansK + 1) + " " + ansK);
+        }
+    }
+}
