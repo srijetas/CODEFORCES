@@ -1,0 +1,108 @@
+
+import java.util.*;
+
+public class Main {
+
+    static class Cut {
+        int x1, y1, x2, y2;
+
+        Cut(int a, int b, int c, int d) {
+            x1 = a;
+            y1 = b;
+            x2 = c;
+            y2 = d;
+        }
+    }
+
+    static List<Cut> cuts = new ArrayList<>();
+    static List<Integer> ans = new ArrayList<>();
+
+    static void solve(int x1, int y1, int x2, int y2,
+                      List<Cut> remaining) {
+
+        for (int i = 0; i < remaining.size(); i++) {
+            Cut c = remaining.get(i);
+
+            if (c.x1 == c.x2) {
+                if (c.x1 > x1 && c.x1 < x2 &&
+                    c.y1 == y1 && c.y2 == y2) {
+
+                    List<Cut> left = new ArrayList<>();
+                    List<Cut> right = new ArrayList<>();
+
+                    for (int j = 0; j < remaining.size(); j++) {
+                        if (j == i) continue;
+
+                        Cut t = remaining.get(j);
+
+                        if (t.x1 == t.x2) {
+                            if (t.x1 < c.x1) left.add(t);
+                            else right.add(t);
+                        } else {
+                            if (t.y1 < y2 && t.y1 > y1) {
+                                if (t.x2 <= c.x1) left.add(t);
+                                else if (t.x1 >= c.x1) right.add(t);
+                            }
+                        }
+                    }
+
+                    solve(x1, y1, c.x1, y2, left);
+                    solve(c.x1, y1, x2, y2, right);
+                    return;
+                }
+            } else {
+                if (c.y1 > y1 && c.y1 < y2 &&
+                    c.x1 == x1 && c.x2 == x2) {
+
+                    List<Cut> bottom = new ArrayList<>();
+                    List<Cut> top = new ArrayList<>();
+
+                    for (int j = 0; j < remaining.size(); j++) {
+                        if (j == i) continue;
+
+                        Cut t = remaining.get(j);
+
+                        if (t.y1 == t.y2) {
+                            if (t.y1 < c.y1) bottom.add(t);
+                            else top.add(t);
+                        } else {
+                            if (t.x1 > x1 && t.x1 < x2) {
+                                if (t.y2 <= c.y1) bottom.add(t);
+                                else if (t.y1 >= c.y1) top.add(t);
+                            }
+                        }
+                    }
+
+                    solve(x1, y1, x2, c.y1, bottom);
+                    solve(x1, c.y1, x2, y2, top);
+                    return;
+                }
+            }
+        }
+
+        ans.add((x2 - x1) * (y2 - y1));
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int W = sc.nextInt();
+        int H = sc.nextInt();
+        int n = sc.nextInt();
+
+        for (int i = 0; i < n; i++) {
+            cuts.add(new Cut(
+                sc.nextInt(), sc.nextInt(),
+                sc.nextInt(), sc.nextInt()
+            ));
+        }
+
+        solve(0, 0, W, H, cuts);
+
+        Collections.sort(ans);
+
+        for (int a : ans) {
+            System.out.print(a + " ");
+        }
+    }
+}
