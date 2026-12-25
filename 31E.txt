@@ -1,0 +1,82 @@
+
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        String s = sc.next();
+
+        long[][] dp = new long[n + 1][n + 1];
+        char[][] parent = new char[n + 1][n + 1];
+
+        for (long[] row : dp) {
+            Arrays.fill(row, Long.MIN_VALUE);
+        }
+
+        dp[0][0] = 0;
+
+        long[] pow = new long[n];
+        pow[0] = 1;
+
+        for (int i = 1; i < n; i++) {
+            pow[i] = pow[i - 1] * 10;
+        }
+
+        for (int h = 0; h <= n; h++) {
+            for (int m = 0; m <= n; m++) {
+
+                if (dp[h][m] == Long.MIN_VALUE)
+                    continue;
+
+                int pos = h + m;
+
+                if (pos == 2 * n)
+                    continue;
+
+                int digit = s.charAt(pos) - '0';
+
+                // Give digit to Homer
+                if (h < n) {
+                    long val = dp[h][m]
+                            + digit * pow[n - 1 - h];
+
+                    if (val > dp[h + 1][m]) {
+                        dp[h + 1][m] = val;
+                        parent[h + 1][m] = 'H';
+                    }
+                }
+
+                // Give digit to Marge
+                if (m < n) {
+                    long val = dp[h][m]
+                            + digit * pow[n - 1 - m];
+
+                    if (val > dp[h][m + 1]) {
+                        dp[h][m + 1] = val;
+                        parent[h][m + 1] = 'M';
+                    }
+                }
+            }
+        }
+
+        // Reconstruct answer
+        StringBuilder ans = new StringBuilder();
+
+        int h = n, m = n;
+
+        while (h > 0 || m > 0) {
+            char c = parent[h][m];
+            ans.append(c);
+
+            if (c == 'H') {
+                h--;
+            } else {
+                m--;
+            }
+        }
+
+        System.out.println(ans.reverse());
+    }
+}
