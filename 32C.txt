@@ -1,0 +1,25 @@
+import java.util.*;
+
+public class Main {
+    static long count(int n, int s) {
+        int q = n / s;
+        int r = n % s;
+
+        if (r == 0) return n;
+
+        return (long) r * (q + 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        int s = sc.nextInt();
+
+        long x = count(n, s);
+        long y = count(m, s);
+
+        System.out.println(x * y);
+    }
+}
