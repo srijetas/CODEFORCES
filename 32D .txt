@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class Main {
+public static void main(String[] args) {
+Scanner sc = new Scanner(System.in);
+
+    int n = sc.nextInt();
+    int m = sc.nextInt();
+    int k = sc.nextInt();
+    char[][] a = new char[n][m];
+    for (int row = 0; row < n; row++) {
+        a[row] = sc.next().toCharArray();
+    }
+    int maxRadius = Math.min(n, m) / 2;
+    for (int radius = 1; radius <= maxRadius; radius++) {
+        for (int row = radius; row < n - radius; row++) {
+            for (int col = radius; col < m - radius; col++) {
+                if (a[row][col] == '*' &&
+                    a[row - radius][col] == '*' &&
+                    a[row + radius][col] == '*' &&
+                    a[row][col - radius] == '*' &&
+                    a[row][col + radius] == '*') {
+                    k--;
+                    if (k == 0) {
+                        System.out.println((row + 1) + " " + (col + 1));
+                        System.out.println((row - radius + 1) + " " + (col + 1));
+                        System.out.println((row + radius + 1) + " " + (col + 1));
+                        System.out.println((row + 1) + " " + (col - radius + 1));
+                        System.out.println((row + 1) + " " + (col + radius + 1));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    System.out.println(-1);
+}
+
+}
