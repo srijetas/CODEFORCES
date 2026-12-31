@@ -1,0 +1,29 @@
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        int k = sc.nextInt();
+
+        int[] min = new int[m + 1];
+        Arrays.fill(min, Integer.MAX_VALUE);
+
+        for (int row = 0; row < n; row++) {
+            int r = sc.nextInt();
+            int c = sc.nextInt();
+
+            min[r] = Math.min(min[r], c);
+        }
+
+        int sum = 0;
+
+        for (int row = 1; row <= m; row++) {
+            sum += min[row];
+        }
+
+        System.out.println(Math.min(sum, k));
+    }
+}
