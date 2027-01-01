@@ -1,0 +1,68 @@
+import java.util.*;
+
+public class Main {
+public static void main(String[] args) {
+Scanner sc = new Scanner(System.in);
+
+    String s = sc.next();
+    String t = sc.next();
+    int n = sc.nextInt();
+    long INF = (long) 1e15;
+    long[][] dist = new long[26][26];
+    for (int row = 0; row < 26; row++) {
+        for (int col = 0; col < 26; col++) {
+            dist[row][col] = (row == col) ? 0 : INF;
+        }
+    }
+    for (int row = 0; row < n; row++) {
+        char a = sc.next().charAt(0);
+        char b = sc.next().charAt(0);
+        int w = sc.nextInt();
+        dist[a - 'a'][b - 'a'] =
+            Math.min(dist[a - 'a'][b - 'a'], w);
+    }
+    // Floyd Warshall
+    for (int k = 0; k < 26; k++) {
+        for (int row = 0; row < 26; row++) {
+            for (int col = 0; col < 26; col++) {
+                if (dist[row][k] != INF && dist[k][col] != INF) {
+                    dist[row][col] = Math.min(
+                        dist[row][col],
+                        dist[row][k] + dist[k][col]
+                    );
+                }
+            }
+        }
+    }
+    if (s.length() != t.length()) {
+        System.out.println(-1);
+        return;
+    }
+    long ans = 0;
+    StringBuilder result = new StringBuilder();
+    for (int pos = 0; pos < s.length(); pos++) {
+        int a = s.charAt(pos) - 'a';
+        int b = t.charAt(pos) - 'a';
+        long minCost = INF;
+        int best = -1;
+        for (int ch = 0; ch < 26; ch++) {
+            long cost = dist[a][ch] + dist[b][ch];
+            if (dist[a][ch] != INF &&
+                dist[b][ch] != INF &&
+                cost < minCost) {
+                minCost = cost;
+                best = ch;
+            }
+        }
+        if (best == -1) {
+            System.out.println(-1);
+            return;
+        }
+        ans += minCost;
+        result.append((char) ('a' + best));
+    }
+    System.out.println(ans);
+    System.out.println(result);
+}
+
+}
